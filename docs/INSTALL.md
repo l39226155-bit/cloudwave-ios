@@ -3,10 +3,10 @@
 Für die Installation brauchst du **kein bezahltes Apple-Developer-Konto** und
 **keinen Mac**. Du signierst die App selbst mit deiner normalen Apple-ID.
 
-> **Wichtig:** Die App wurde **nie kompiliert und nie gestartet**. Diese
-> Anleitung beschreibt den vorgesehenen Weg zur Installation, nicht einen
-> bereits erprobten. Ob IPA, Login und Wiedergabe tatsächlich funktionieren,
-> ist offen.
+> **Wichtig:** Die IPA ist echt und kompiliert (arm64, Xcode 16, CI-Lauf vom
+> 26.11.2026), aber die App wurde **nie gestartet**. Ob Login, Bibliothek und
+> Wiedergabe auf dem Gerät funktionieren, ist offen — diese Anleitung
+> beschreibt den vorgesehenen Weg, nicht einen erprobten.
 
 ---
 
@@ -14,7 +14,7 @@ Für die Installation brauchst du **kein bezahltes Apple-Developer-Konto** und
 
 | Datei | Wofür |
 |---|---|
-| `Cloudwave-1.0.0-unsigned.ipa` | Die App selbst — **liegt nicht bei**, entsteht erst durch den Build (CI-Artifact oder `dist/`), der nie ausgeführt wurde |
+| `Cloudwave-1.0.0-unsigned.ipa` | Die App selbst — als Asset am Release [v1.0.0](https://github.com/l39226155-bit/cloudwave-ios/releases/tag/v1.0.0) (492 KB, arm64, unsigniert) |
 | `Cloudwave-1.0.0-unsigned.ipa.sha256` | Prüfsumme, um den Download zu verifizieren |
 | Sideloadly (Windows/macOS) | Signiert und installiert die IPA |
 | Deine Apple-ID + App-spezifisches Passwort* | Wird zum Signieren verwendet |
@@ -159,16 +159,16 @@ entsprechend dem dokumentierten iOS-Verhalten, nicht durch einen Test belegt.
 
 ## Was du erwarten kannst — und was nicht
 
-**Implementiert, aber komplett ungeprüft:** Anmeldung per OAuth 2.1,
+**Kompiliert, aber nie gestartet:** Anmeldung per OAuth 2.1,
 Likes/Uploads/Playlists laden, Suche, Wiedergabe im Hintergrund,
 Sperrbildschirm- und Control-Center-Steuerung, keine Werbung, kein Tracking.
-Nichts davon wurde kompiliert, gestartet oder ausprobiert.
+Der Code baut mit Xcode 16 zu einer arm64-App; ausprobiert wurde davon nichts.
 
-**Nicht geprüft:** Die App wurde nie kompiliert und nie gestartet; auch gegen
-die Live-API wurde sie nicht getestet, weil weder ein Mac mit Xcode noch ein
-API-Zugang vorhanden war. Falls beim ersten Start Fehler auftauchen, **sollen**
-sie laut Implementierung in der App unter dem Player bzw. in der Bibliothek
-erscheinen; die passende Stelle im Code ist `API/SoundCloudAPI.swift`.
+**Nicht geprüft:** Kein Start auf einem Gerät, kein Login, keine Wiedergabe und
+kein Test gegen die Live-API (dafür war kein API-Zugang vorhanden). Falls beim
+ersten Start Fehler auftauchen, **sollen** sie laut Implementierung in der App
+unter dem Player bzw. in der Bibliothek erscheinen; die passende Stelle im
+Code ist `API/SoundCloudAPI.swift`.
 
 **Nicht enthalten:** Downloads/Offline-Modus, Playlist-Bearbeitung, Upload,
 Empfehlungen, personalisierte Startseite.

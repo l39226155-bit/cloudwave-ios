@@ -1,14 +1,15 @@
 # Cloudwave — werbefreier SoundCloud-Client für iOS
 
 Ein eigenständiger, inoffizieller iOS-Client für SoundCloud: SwiftUI, kein
-Werbe-SDK, keine Tracker. Vorgesehen sind Hintergrundwiedergabe und
-Sperrbildschirm-Steuerung — implementiert, aber ungeprüft (Abschnitt 0 und 6).
+Werbe-SDK, keine Tracker. Hintergrundwiedergabe und
+Sperrbildschirm-Steuerung sind implementiert und kompilieren — auf einem
+Gerät gestartet wurden sie nie (Abschnitt 0 und 6).
 Geschrieben gegen die **offizielle SoundCloud-API** — es wird kein Proxy
 verwendet, keine Premium-Prüfung umgangen und nichts entschlüsselt.
 
 **Version:** `1.0.0` (siehe `VERSION`)
-**Deployment-Target:** iOS 17.0 · vorgesehen für iPhone 11 (A13) und neuer —
-**nicht kompiliert, nicht gestartet, nicht getestet**
+**Deployment-Target:** iOS 17.0 · vorgesehen für iPhone 11 (A13) und neuer
+**Stand:** kompiliert (CI, macOS-15 / Xcode 16) — **nie gestartet, nie getestet**
 **Bundle-ID:** `io.cloudwave.app`
 
 ---
@@ -16,14 +17,16 @@ verwendet, keine Premium-Prüfung umgangen und nichts entschlüsselt.
 ## 0. Wichtig zuerst: was hier liegt und was nicht
 
 In diesem Repository liegt **der vollständige Quellcode plus eine Build-Pipeline,
-die eine unsignierte IPA erzeugen soll (nie ausgeführt)**. Es liegt **keine
-fertige IPA bei**, weil auf dem Rechner, auf dem dieses Projekt entstanden ist,
-kein macOS und kein Xcode vorhanden war. iOS-Binärdateien lassen sich ausschließlich mit Apples SDK unter
-macOS erzeugen; es gibt dafür keinen legalen Windows- oder Linux-Weg.
+die eine unsignierte IPA erzeugt**. Die IPA ist **nicht eingecheckt**, sondern
+hängt als Asset am Release **v1.0.0** — gebaut auf einem kostenlosen
+GitHub-macOS-Runner, ohne Apple-Developer-Konto, ohne Zertifikat, ohne Mac.
+iOS-Binärdateien lassen sich ausschließlich mit Apples SDK unter macOS
+erzeugen; es gibt dafür keinen legalen Windows- oder Linux-Weg.
 
-Die IPA **soll** auf einem **kostenlosen GitHub-macOS-Runner** gebaut werden
-(Abschnitt 3) — ohne Apple-Developer-Konto, ohne Zertifikat, ohne Mac. Ob der
-erste Lauf fehlerfrei durchläuft, ist ungeprüft.
+Der CI-Lauf vom 26.11.2026 war **erfolgreich**: Die App kompiliert mit Xcode 16,
+die IPA enthält ein arm64-Binary (Bundle-ID `io.cloudwave.app`, Version 1.0.0).
+**Gestartet wurde sie nie** — es gibt keinen Test auf einem Gerät und keinen
+Test gegen die Live-API (Abschnitt 6).
 
 ---
 
@@ -126,10 +129,9 @@ weil HLS-Manifeste absolute Kind-URLs enthalten, die den Loader umgehen würden.
 
 1. Repository auf GitHub pushen (öffentlich = macOS-Runner kostenlos).
 2. Der Workflow `.github/workflows/build-ipa.yml` startet automatisch.
-3. Nach dem Lauf soll unter **Actions → Build unsigned IPA → Artifacts**
-   `Cloudwave-unsigned-ipa.zip` liegen, mit `Cloudwave-1.0.0-unsigned.ipa`
-   und der `.sha256`-Prüfsumme. **Ungeprüft:** dieser Ablauf wurde nie
-   ausgeführt.
+3. Unter **Actions → Build unsigned IPA → Artifacts** liegt dann
+   `Cloudwave-unsigned-ipa.zip` mit `Cloudwave-1.0.0-unsigned.ipa` und der
+   `.sha256`-Prüfsumme. Für 1.0.0 ist genau das bereits geschehen.
 
 Ein Release soll automatisch bei einem Tag-Push entstehen (ungeprüft):
 
@@ -138,8 +140,8 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Die IPA soll dann als Release-Asset an `v1.0.0` hängen — auch das ist
-ungeprüft.
+Die IPA hängt dann als Release-Asset an `v1.0.0` — für 1.0.0 nachweislich unter
+<https://github.com/l39226155-bit/cloudwave-ios/releases/tag/v1.0.0>.
 
 ### Variante B — eigener Mac
 
@@ -148,9 +150,9 @@ ungeprüft.
 # → dist/Cloudwave-1.0.0-unsigned.ipa
 ```
 
-Das Skript **soll** mit `CODE_SIGNING_ALLOWED=NO` bauen, `Payload/` packen und
-eine SHA-256-Prüfsumme schreiben; ausgeführt wurde es nie. Voraussetzung:
-Xcode mit iOS-SDK.
+Das Skript baut mit `CODE_SIGNING_ALLOWED=NO`, packt `Payload/` und schreibt
+eine SHA-256-Prüfsumme. Genau dieses Skript hat den Release-Build erzeugt;
+Voraussetzung ist nur Xcode mit iOS-SDK.
 
 ### Reproduzierbarkeit
 
@@ -160,8 +162,8 @@ Xcode mit iOS-SDK.
 * Keine Build-Plugins, keine CocoaPods, kein Carthage.
 * App-Icon deterministisch erzeugt: `python scripts/make-icon.py`.
 * Exakte Byte-Gleichheit über verschiedene Xcode-Versionen ist bei Apple-Builds
-  nicht garantiert. Ob der Build überhaupt durchläuft, ist offen — er wurde
-  nie ausgeführt.
+  nicht garantiert. Belegt ist genau ein Lauf: macOS-15-Runner, Xcode 16,
+  SHA-256 `1a763f5c…9ecc`.
 
 ### Projektstruktur prüfen
 
@@ -186,10 +188,10 @@ brew install xcodegen && xcodegen generate   # PBX aus project.yml neu bauen
 4. Cloudwave → **Einstellungen** → beide Werte eintragen → *Speichern*.
 5. *Mit SoundCloud anmelden* → im SoundCloud-Login bestätigen.
 
-**Vorgesehen** ist danach: Bibliothek mit Likes, eigenen Uploads und
-Playlists, Suche nach Titeln, Hintergrundwiedergabe mit
-Sperrbildschirm-Steuerung. Nichts davon wurde kompiliert oder ausprobiert; es
-handelt sich um die Implementierung, nicht um ein geprüftes Verhalten.
+Danach **soll** die Bibliothek Likes, eigene Uploads und Playlists zeigen, die
+Suche Titel finden und die Wiedergabe im Hintergrund mit
+Sperrbildschirm-Steuerung laufen. Der Code dafür kompiliert; ausprobiert wurde
+keiner dieser Abläufe, weil die App nie gestartet wurde.
 
 ---
 
@@ -210,10 +212,10 @@ VPN & Geräteverwaltung* dem Profil vertrauen. Kostenlos signierte Apps laufen
 * **Nicht gegen die Live-API getestet.** Ohne `client_id`/`client_secret` gab
   es in der Entwicklungsumgebung keinen Zugang; alle Endpunkte sind gegen die
   Dokumentation implementiert, nicht gegen echte Antworten verifiziert.
-* **Nicht kompiliert.** Es stand kein macOS/Xcode zur Verfügung. Geprüft
-  wurden nur statische Konsistenz (siehe `scripts/verify-project.py`) —
-  `Python 3.14`, alle Prüfungen grün. Der erste CI-Lauf kann echte
-  Compilerfehler zeigen; das ist der ehrliche Stand.
+* **Kompiliert, aber nie gestartet.** Der CI-Lauf auf `macos-15` (Xcode 16)
+  war erfolgreich, die IPA enthält ein arm64-Binary. Auf einem Gerät lief die
+  App nie: kein Start, kein Login, keine Wiedergabe getestet. Zusätzlich lief
+  die statische Prüfung `scripts/verify-project.py` grün durch.
 * Endpunkte wie `me/likes/tracks` und `me/tracks` folgen dem dokumentierten
   Schema; bei Abweichungen liegt die Anpassung in `API/SoundCloudAPI.swift`.
 * Kein Offline-Cache, kein Download, keine Playlist-Bearbeitung.
