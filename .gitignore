@@ -1,0 +1,27 @@
+# Build products
+build/
+dist/
+DerivedData/
+*.ipa
+*.xcarchive
+*.dSYM
+*.dSYM.zip
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# macOS
+.DS_Store
+
+# Secrets — never commit real credentials
+Secrets.xcconfig
+*.local.xcconfig
+.env
+.env.*
+!.env.example
+
+# Verification scratch
+__pycache__/
